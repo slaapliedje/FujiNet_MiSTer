@@ -163,10 +163,10 @@ What differs from the CoCo:
 
 ## 4b. The Atari 8-bit target
 
-The Atari800 core needs one thing that is not in its release yet: the choice **ttyS1** for
-**SIO Connected to**, which puts the SIO data lines on the HPS UART and SIO Command on
-`UART_DTR` ([Atari800_MiSTer PR 96](https://github.com/MiSTer-devel/Atari800_MiSTer/pull/96)).
-Nothing is needed in Main: FujiNet is started by hand, as below.
+The Atari800 core needs the choice **ttyS1** for **SIO Connected to**, which puts the SIO data
+lines on the HPS UART and SIO Command on `UART_DTR`. It is in the core's master since 2026-12-23
+([Atari800_MiSTer PR 96](https://github.com/MiSTer-devel/Atari800_MiSTer/pull/96)), so in core
+releases after that date. Nothing is needed in Main: FujiNet is started by hand, as below.
 
 ```bash
 ./build-docker.sh ATARI                     # -> dist/fujinet-atari/
