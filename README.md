@@ -1,5 +1,12 @@
 # FujiNet for MiSTer FPGA
 
+> **This fork** (`slaapliedje/FujiNet_MiSTer`, branch `all-targets`) is
+> [alanswx/FujiNet_MiSTer](https://github.com/alanswx/FujiNet_MiSTer)'s `studio2` branch plus
+> the targets proposed to it and not merged yet: Atari 8-bit, RS-232 (ao486) and Atari Lynx.
+> **Atari 8-bit, no building:** take `fujinet-atari-*.tar.gz` from the
+> [Releases](https://github.com/slaapliedje/FujiNet_MiSTer/releases) page and follow
+> [section 4b](#4b-the-atari-8-bit-target).
+
 FujiNet virtual peripheral emulator running on the **MiSTer FPGA** Cyclone V ARM HPS.
 
 This companion package runs FujiNet as an embedded Linux service on the MiSTer ARM processor, communicating with retro computer cores over internal hardware serial (`/dev/ttyS1`). It provides virtual network disks via TNFS, virtual modem, virtual printer, network utilities, real-time clock synchronization, and a browser-based Web UI on port 8000.
@@ -153,17 +160,29 @@ What differs from the CoCo:
 
 ## 4b. The Atari 8-bit target
 
-The Atari800 core needs two things (neither is in its release yet): the option
-**SIO to Linux (ttyS1)**, which puts the SIO data lines on the HPS UART and SIO Command on
-`UART_DTR`, and `UART19200` in its CONF_STR, so that Main shows the UART connection menu.
+The Atari800 core needs one thing that is not in its release yet: the choice **ttyS1** for
+**SIO Connected to**, which puts the SIO data lines on the HPS UART and SIO Command on
+`UART_DTR` ([Atari800_MiSTer PR 96](https://github.com/MiSTer-devel/Atari800_MiSTer/pull/96)).
+Nothing is needed in Main: FujiNet is started by hand, as below.
 
 ```bash
 ./build-docker.sh ATARI                     # -> dist/fujinet-atari/
 scp -r dist/fujinet-atari root@mister.local:/media/fat/fujinet/ATARI800
 ```
 
-In the core: **SIO to Linux** on, UART connection **FujiNet**, nothing in D1. The Atari boots
-FujiNet's CONFIG, and `/media/fat/games/ATARI800` is host 1.
+Load the core, then on the MiSTer (over SSH):
+
+```bash
+/media/fat/fujinet/ATARI800/start_fujinet.sh /dev/ttyS1 19200 /media/fat/games/ATARI800
+```
+
+In the core: **SIO Connected to: ttyS1**, **PBI BIOS off**, nothing in D1, then a cold reset
+(F10). The Atari boots FujiNet's CONFIG, and `/media/fat/games/ATARI800` is host 1.
+
+* Start FujiNet after the core is loaded: Main resets the UART mode on every core load.
+* The UART must not be a console (`MiSTer.ini`, or the UART mode in the OSD): a login prompt
+  would own `/dev/ttyS1`.
+* With the core's PBI BIOS on, FujiNet does not boot.
 
 What differs from the CoCo:
 * `config/fnconfig-atari.ini`: `[Serial] command=DSR` (the HPS reads the core's `UART_DTR`
